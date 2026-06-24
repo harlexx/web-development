@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JavaScript Quiz · Assignment 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2230;
+    --ink-soft:#5A6071;
+    --paper:#EFEDE4;
+    --card:#FBFAF6;
+    --line:#D9D5C8;
+    --accent:#4B3F72;
+    --accent-soft:#ECE9F5;
+    --correct:#1F7A4D;
+    --correct-bg:#DCF0E2;
+    --wrong:#B23A2E;
+    --wrong-bg:#F7E2DF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;
+    background-image:radial-gradient(circle at 1px 1px, rgba(28,34,48,0.05) 1px, transparent 0);
+    background-size:22px 22px;-webkit-font-smoothing:antialiased;
+    transition:background-color .35s ease;
+  }
+  body.flash-correct{background-color:var(--correct-bg);}
+  body.flash-wrong{background-color:var(--wrong-bg);}
+  a{color:inherit;}
+  .page{max-width:680px;margin:0 auto;padding:28px 24px 80px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;}
+  .back{
+    font-size:.85rem;font-weight:600;text-decoration:none;color:var(--ink-soft);
+    border:1px solid var(--line);padding:7px 12px;border-radius:999px;background:var(--card);
+  }
+  .back:hover{color:var(--accent);border-color:var(--accent);}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);font-weight:600;
+  }
+  .hero{padding:18px 0 30px;margin-bottom:8px;}
+  .hero h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.9rem,4vw,2.6rem);margin:6px 0 8px;letter-spacing:-.01em;}
+  .hero p{margin:0;color:var(--ink-soft);font-size:1rem;line-height:1.5;}
+
+  .progress{display:flex;gap:7px;justify-content:center;margin-bottom:28px;}
+  .progress .dot{
+    width:30px;height:5px;border-radius:3px;background:var(--line);transition:background .2s ease;
+  }
+  .progress .dot.done{background:var(--accent);}
+  .progress .dot.current{background:var(--ink);}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px 28px;
+    box-shadow:0 16px 36px -24px rgba(28,34,48,.4);
+  }
+  .q-count{
+    font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+  }
+  .q-text{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600;line-height:1.4;margin-bottom:22px;}
+
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .option{
+    text-align:left;font:inherit;font-size:.96rem;padding:13px 16px;border-radius:10px;
+    border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;gap:10px;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .option .letter{
+    width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:flex;
+    align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--ink-soft);
+    flex-shrink:0;font-family:'JetBrains Mono',monospace;
+  }
+  .option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);}
+  .option:hover:not(:disabled) .letter{border-color:var(--accent);color:var(--accent);}
+  .option:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .option:disabled{cursor:default;}
+  .option.correct{border-color:var(--correct);background:#fff;}
+  .option.correct .letter{background:var(--correct);border-color:var(--correct);color:#fff;}
+  .option.wrong{border-color:var(--wrong);background:#fff;}
+  .option.wrong .letter{background:var(--wrong);border-color:var(--wrong);color:#fff;}
+
+  .results{text-align:center;padding:10px 0;}
+  .score-ring{
+    width:140px;height:140px;border-radius:50%;margin:6px auto 22px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    border:8px solid var(--accent-soft);position:relative;
+  }
+  .score-ring .num{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:700;color:var(--accent);}
+  .score-ring .of{font-size:.72rem;color:var(--ink-soft);letter-spacing:.05em;text-transform:uppercase;}
+  .remark{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:600;margin-bottom:8px;}
+  .remark-sub{color:var(--ink-soft);font-size:.94rem;margin-bottom:26px;}
+  .retry{
+    font:inherit;font-weight:600;font-size:.92rem;border:none;border-radius:8px;
+    background:var(--accent);color:#fff;padding:11px 22px;cursor:pointer;
+  }
+  .retry:hover{background:#3a3060;}
+  .retry:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a class="back" href="index.html">&larr; Portal</a>
+    <span class="eyebrow">Assignment 1 · Task 03</span>
+  </div>
+
+  <div class="hero">
+    <h1>JavaScript Quiz</h1>
+    <p>Five quick questions on the DOM and core JavaScript. Pick an answer to see how you did before the next question loads.</p>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "Which method adds a new element to the end of an array?",
+      options: ["array.push()", "array.pop()", "array.shift()", "array.slice()"],
+      answer: 0,
+    },
+    {
+      q: "What does document.querySelector() return if no element matches?",
+      options: ["An empty array", "undefined", "null", "An error is thrown"],
+      answer: 2,
+    },
+    {
+      q: "Which keyword declares a block-scoped variable that can be reassigned?",
+      options: ["const", "var", "let", "function"],
+      answer: 2,
+    },
+    {
+      q: "Which event fires when a user clicks a button?",
+      options: ["onchange", "onclick", "onload", "onsubmit"],
+      answer: 1,
+    },
+    {
+      q: "What does JSON.parse() do?",
+      options: [
+        "Converts an object to a JSON string",
+        "Converts a JSON string into a JavaScript object",
+        "Removes whitespace from a string",
+        "Validates a JSON schema",
+      ],
+      answer: 1,
+    },
+  ];
+
+  let current = 0;
+  let score = 0;
+  let locked = false;
+
+  const cardEl = document.getElementById("card");
+  const progressEl = document.getElementById("progress");
+  const letters = ["A", "B", "C", "D"];
+
+  function renderProgress() {
+    progressEl.innerHTML = questions.map((_, i) => {
+      let cls = "dot";
+      if (i < current) cls += " done";
+      else if (i === current) cls += " current";
+      return `<span class="${cls}"></span>`;
+    }).join("");
+  }
+
+  function renderQuestion() {
+    locked = false;
+    const item = questions[current];
+    cardEl.innerHTML = `
+      <div class="q-count">Question ${current + 1} of ${questions.length}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">
+        ${item.options.map((opt, i) => `
+          <button class="option" data-index="${i}">
+            <span class="letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>`).join("")}
+      </div>`;
+    renderProgress();
+  }
+
+  function renderResults() {
+    progressEl.innerHTML = questions.map(() => `<span class="dot done"></span>`).join("");
+    const pct = Math.round((score / questions.length) * 100);
+    let remark, sub;
+    if (pct >= 80) { remark = "Excellent!"; sub = "You've got a strong handle on this."; }
+    else if (pct >= 60) { remark = "Good job"; sub = "Solid grasp, a little more practice and you're set."; }
+    else if (pct >= 40) { remark = "Keep practicing"; sub = "You're getting there — review the topics you missed."; }
+    else { remark = "Review the basics"; sub = "Worth another pass through the fundamentals."; }
+
+    cardEl.innerHTML = `
+      <div class="results">
+        <div class="score-ring">
+          <span class="num">${score}/${questions.length}</span>
+          <span class="of">${pct}%</span>
+        </div>
+        <div class="remark">${remark}</div>
+        <div class="remark-sub">${sub}</div>
+        <button class="retry" id="retryBtn">Try again</button>
+      </div>`;
+    document.getElementById("retryBtn").addEventListener("click", restart);
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    document.body.classList.remove("flash-correct", "flash-wrong");
+    renderQuestion();
+  }
+
+  cardEl.addEventListener("click", e => {
+    const btn = e.target.closest(".option");
+    if (!btn || locked) return;
+    locked = true;
+
+    const chosen = Number(btn.dataset.index);
+    const item = questions[current];
+    const isCorrect = chosen === item.answer;
+
+    document.querySelectorAll(".option").forEach(o => (o.disabled = true));
+    btn.classList.add(isCorrect ? "correct" : "wrong");
+    if (!isCorrect) {
+      document.querySelector(`.option[data-index="${item.answer}"]`).classList.add("correct");
+    }
+    document.body.classList.add(isCorrect ? "flash-correct" : "flash-wrong");
+    if (isCorrect) score += 1;
+
+    setTimeout(() => {
+      document.body.classList.remove("flash-correct", "flash-wrong");
+      current += 1;
+      if (current < questions.length) renderQuestion();
+      else renderResults();
+    }, 900);
+  });
+
+  renderQuestion();
+</script>
+</body>
+</html>
